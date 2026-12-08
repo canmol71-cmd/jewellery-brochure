@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padam Chauhan Jewellers — Live Catalogue</title>
+  <style>
+    :root {
+      --bg: #0c0c0e;
+      --surface: #16161a;
+      --surface-2: #1f1f25;
+      --gold: #d4af37;
+      --gold-soft: #f3d98b;
+      --text: #f5f5f7;
+      --muted: #9e9ea8;
+      --border: rgba(212, 175, 55, 0.22);
+      --wa: #25d366;
+      --wa-dark: #1da851;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header & Branding */
+    header {
+      background: linear-gradient(180deg, #171510 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 16px 14px;
+      text-align: center;
+    }
+
+    .brand-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      letter-spacing: 0.06em;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Live Gold Rate Bar */
+    .rate-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .rate-pill {
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--border);
+      color: var(--gold-soft);
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Sticky Controls */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 12, 14, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto 10px;
+      display: block;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-box:focus { border-color: var(--gold); }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      max-width: 960px;
+      margin: 0 auto;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--gold);
+      color: #111;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Status / Count */
+    .meta-bar {
+      max-width: 960px;
+      margin: 12px auto 4px;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .demo-banner {
+      max-width: 960px;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--gold-soft);
+      text-align: center;
+      display: none;
+    }
+
+    /* Product Grid */
+    .grid {
+      max-width: 960px;
+      margin: 10px auto 0;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover { border-color: var(--border); }
+
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #08080a;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--gold);
+      color: #111;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .photo-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: var(--gold-soft);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+    }
+
+    .sku-tag {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #e5e5ea;
+      font-size: 0.66rem;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: monospace;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-specs {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .product-price {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+      margin-top: auto;
+      margin-bottom: 10px;
+    }
+
+    .wa-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      background: var(--wa);
+      color: #062b12;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 9px;
+      transition: background 0.15s ease;
+    }
+
+    .wa-btn:hover { background: var(--wa-dark); color: #fff; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+
+    /* Lightbox Modal with 3-Photo Gallery */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #000;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .modal-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-nav.prev { left: 10px; }
+    .gallery-nav.next { right: 10px; }
+    .gallery-nav.hidden { display: none; }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .thumb-strip {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px 0;
+      justify-content: center;
+    }
+
+    .thumb-strip.hidden { display: none; }
+
+    .thumb-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      background: #000;
+      cursor: pointer;
+      opacity: 0.65;
+      transition: all 0.15s ease;
+    }
+
+    .thumb-btn.active {
+      border-color: var(--gold);
+      opacity: 1;
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-info { padding: 14px 16px 16px; }
+    .modal-info h3 { font-size: 1.08rem; margin-bottom: 5px; }
+    .modal-info p { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+    .modal-price { font-size: 1.15rem; font-weight: 700; color: var(--gold-soft); margin-bottom: 14px; }
+
+    /* Floating WhatsApp Button */
+    .fab-wa {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      background: var(--wa);
+      color: #062b12;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 12px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px 12px;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-name" id="shopName">Padam Chauhan Jewellers</div>
+    <div class="brand-sub" id="shopAddress">86 Baldev Park, Delhi - 110051 • Diamond • Gold • Silver • 14kt</div>
+    <div class="rate-bar" id="rateBar"></div>
+  </header>
+
+  <div class="controls">
+    <input
+      type="search"
+      id="searchInput"
+      class="search-box"
+      placeholder="Search by item name, code (e.g. GR-101), or purity..."
+    />
+    <div class="chips" id="categoryChips"></div>
+  </div>
+
+  <div class="demo-banner" id="demoBanner">
+    Preview Mode: Showing sample items. Paste your published Google Sheet CSV link in <code>sheetCsvUrl</code> to go live.
+  </div>
+
+  <div class="meta-bar">
+    <span id="itemCount">Loading live catalogue...</span>
+    <span id="lastSynced"></span>
+  </div>
+
+  <main class="grid" id="productGrid"></main>
+
+  <footer>
+    Prices and availability update live. Tap any design to view all photos or inquire on WhatsApp.
+  </footer>
+
+  <!-- Lightbox Modal with 3-Photo Gallery -->
+  <div class="modal" id="productModal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+
+      <div class="gallery-stage" id="galleryStage">
+        <img class="modal-img" id="modalImg" src="" alt="" />
+        <button class="gallery-nav prev" id="prevBtn" aria-label="Previous photo">&#8249;</button>
+        <button class="gallery-nav next" id="nextBtn" aria-label="Next photo">&#8250;</button>
+        <span class="gallery-counter" id="galleryCounter"></span>
+      </div>
+
+      <div class="thumb-strip" id="thumbStrip"></div>
+
+      <div class="modal-info">
+        <h3 id="modalTitle"></h3>
+        <p id="modalSpecs"></p>
+        <div class="modal-price" id="modalPrice"></div>
+        <a class="wa-btn" id="modalWaBtn" target="_blank" rel="noopener">Inquire on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating General Inquiry Button -->
+  <a class="fab-wa" id="fabWa" target="_blank" rel="noopener">
+    Chat on WhatsApp
+  </a>
+
+  <script>
+    // =========================================================================
+    // 1. SHOP CONFIGURATION — Edit these values
+    // =========================================================================
+    const CONFIG = {
+      shopName: "Padam Chauhan Jewellers",
+      shopAddress: "86 Baldev Park, Delhi - 110051 • Diamond • Gold • Silver • 14kt",
+      whatsappNumber: "919711443554", // Country code + number, no '+' or spaces
+      // Paste your Google Sheet "Publish to Web" CSV URL below:
+      sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSf9nEstQazbM_NHclxg40whUFMvkKhxYxzBkn0Hc8LPfsPwGz2CnO58qoYnPk7fskdQG90bH3VUT1r/pub?gid=0&single=true&output=csv"
+    };
+
+    // =========================================================================
+    // 2. SAMPLE DATA (Shown automatically until you add your sheetCsvUrl)
+    // =========================================================================
+    const DEMO_ROWS = [
+      { Code: "RATE-22K", Name: "22K Gold", Category: "RATE", Purity: "", Weight: "", Price: "₹7,450 /g", Status: "RATE", Image: "", Image2: "", Image3: "" },
+      { Code: "RATE-18K", Name: "18K Gold", Category: "RATE", Purity: "", Weight: "", Price: "₹6,100 /g", Status: "RATE", Image: "", Image2: "", Image3: "" },
+      { Code: "RATE-14K", Name: "14K Gold", Category: "RATE", Purity: "", Weight: "", Price: "₹4,750 /g", Status: "RATE", Image: "", Image2: "", Image3: "" },
+      {
+        Code: "GN-101",
+        Name: "Royal Temple Choker Set",
+        Category: "Gold",
+        Purity: "22K Hallmarked",
+        Weight: "34.2g",
+        Price: "Ask on WhatsApp",
+        Status: "New Arrival",
+        Image: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80",
+        Image2: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80",
+        Image3: "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        Code: "DR-204",
+        Name: "Solitaire Halo Diamond Ring",
+        Category: "Diamond",
+        Purity: "18K + IGI Certified",
+        Weight: "4.1g",
+        Price: "₹68,500",
+        Status: "In Stock",
+        Image: "https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&fit=crop&w=600&q=80",
+        Image2: "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=600&q=80",
+        Image3: ""
+      },
+      {
+        Code: "14K-309",
+        Name: "Daily-Wear Minimal Chain Pendant",
+        Category: "14kt",
+        Purity: "14K Rose Gold",
+        Weight: "3.8g",
+        Price: "₹22,400",
+        Status: "New Arrival",
+        Image: "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=600&q=80",
+        Image2: "",
+        Image3: ""
+      }
+    ];
+
+    // =========================================================================
+    // 3. CORE APP LOGIC
+    // =========================================================================
+    let allProducts = [];
+    let activeCategory = "All";
+    let modalImages = [];
+    let modalImgIndex = 0;
+
+    document.getElementById("shopName").textContent = CONFIG.shopName;
+    document.getElementById("shopAddress").textContent = CONFIG.shopAddress;
+    document.getElementById("fabWa").href =
+      `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent("Hi, I saw your live jewellery catalogue and have an inquiry.")}`;
+
+    // RFC-4180 compliant CSV parser
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cell.trim()); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && next === "\n") i++;
+            row.push(cell.trim());
+            if (row.some(c => c !== "")) rows.push(row);
+            row = []; cell = "";
+          } else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1).map(cols => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (cols[idx] || "").trim(); });
+        return obj;
+      });
+    }
+
+    // Converts Google Drive share URLs into direct renderable images
+    function normalizeImageUrl(url) {
+      if (!url) return "";
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (url.includes("drive.google.com") && match) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}=w800`;
+      }
+      return url;
+    }
+
+    // Collects up to 3 valid images from Image, Image2, Image3 columns
+    function getProductImages(item) {
+      const raw = [item.Image, item.Image2, item.Image3]
+        .map(u => normalizeImageUrl((u || "").trim()))
+        .filter(Boolean);
+      return raw.length ? raw : ["https://via.placeholder.com/500x500/111114/d4af37?text=No+Image"];
+    }
+
+    function buildWhatsAppLink(item) {
+      const details = [
+        `Hi, I am interested in this piece from your live brochure:`,
+        `• Code: ${item.Code || "N/A"}`,
+        `• Item: ${item.Name}`,
+        item.Purity || item.Weight ? `• Specs: ${[item.Purity, item.Weight].filter(Boolean).join(" | ")}` : "",
+        `• Price: ${item.Price || "Ask on WhatsApp"}`
+      ].filter(Boolean).join("\n");
+      return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(details)}`;
+    }
+
+    function renderRates(rows) {
+      const rates = rows.filter(r => (r.Status || "").toUpperCase() === "RATE" || (r.Category || "").toUpperCase() === "RATE");
+      document.getElementById("rateBar").innerHTML =
+        rates.map(r => `<span class="rate-pill">${r.Name}: ${r.Price}</span>`).join("");
+    }
+
+    function renderCategories() {
+      const cats = ["All", ...new Set(allProducts.map(p => p.Category).filter(Boolean))];
+      const container = document.getElementById("categoryChips");
+      container.innerHTML = cats.map(c =>
+        `<button class="chip ${c === activeCategory ? "active" : ""}" data-cat="${c}">${c}</button>`
+      ).join("");
+
+      container.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderProducts();
+        });
+      });
+    }
+
+    function renderProducts() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allProducts.filter(p => {
+        const matchCat = activeCategory === "All" || p.Category === activeCategory;
+        const haystack = `${p.Code} ${p.Name} ${p.Category} ${p.Purity} ${p.Weight}`.toLowerCase();
+        return matchCat && haystack.includes(query);
+      });
+
+      document.getElementById("itemCount").textContent = `${filtered.length} design${filtered.length === 1 ? "" : "s"} available`;
+      const grid = document.getElementById("productGrid");
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">No matching designs found. Try clearing your filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const images = getProductImages(item);
+        const specs = [item.Purity, item.Weight].filter(Boolean).join(" • ");
+        const isNew = (item.Status || "").toLowerCase().includes("new");
+        return `
+          <article class="card">
+            <div class="img-wrap" data-idx="${idx}">
+              <img src="${images[0]}" alt="${item.Name}" loading="lazy" />
+              ${isNew ? `<span class="badge">New</span>` : ""}
+              ${images.length > 1 ? `<span class="photo-count">${images.length} photos</span>` : ""}
+              ${item.Code ? `<span class="sku-tag">${item.Code}</span>` : ""}
+            </div>
+            <div class="card-body">
+              <div class="product-title">${item.Name}</div>
+              <div class="product-specs">${specs || item.Category}</div>
+              <div class="product-price">${item.Price || "Ask on WhatsApp"}</div>
+              <a class="wa-btn" href="${buildWhatsAppLink(item)}" target="_blank" rel="noopener">
+                Inquire on WhatsApp
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".img-wrap").forEach(el => {
+        el.addEventListener("click", () => openModal(filtered[Number(el.dataset.idx)]));
+      });
+    }
+
+    // Lightbox Gallery Logic
+    const modal = document.getElementById("productModal");
+    const modalImg = document.getElementById("modalImg");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const galleryCounter = document.getElementById("galleryCounter");
+    const thumbStrip = document.getElementById("thumbStrip");
+
+    function updateGalleryView() {
+      modalImg.src = modalImages[modalImgIndex];
+      const hasMultiple = modalImages.length > 1;
+      prevBtn.classList.toggle("hidden", !hasMultiple);
+      nextBtn.classList.toggle("hidden", !hasMultiple);
+      galleryCounter.style.display = hasMultiple ? "block" : "none";
+      galleryCounter.textContent = `${modalImgIndex + 1} / ${modalImages.length}`;
+
+      thumbStrip.classList.toggle("hidden", !hasMultiple);
+      thumbStrip.querySelectorAll(".thumb-btn").forEach((btn, i) => {
+        btn.classList.toggle("active", i === modalImgIndex);
+      });
+    }
+
+    function openModal(item) {
+      modalImages = getProductImages(item);
+      modalImgIndex = 0;
+
+      thumbStrip.innerHTML = modalImages.map((src, i) => `
+        <button class="thumb-btn ${i === 0 ? "active" : ""}" data-i="${i}" aria-label="View photo ${i + 1}">
+          <img src="${src}" alt="${item.Name} view ${i + 1}" />
+        </button>
+      `).join("");
+
+      thumbStrip.querySelectorAll(".thumb-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          modalImgIndex = Number(btn.dataset.i);
+          updateGalleryView();
+        });
+      });
+
+      document.getElementById("modalTitle").textContent = `${item.Name} (${item.Code || "N/A"})`;
+      document.getElementById("modalSpecs").textContent =
+        [item.Category, item.Purity, item.Weight].filter(Boolean).join(" • ");
+      document.getElementById("modalPrice").textContent = item.Price || "Ask on WhatsApp";
+      document.getElementById("modalWaBtn").href = buildWhatsAppLink(item);
+
+      updateGalleryView();
+      modal.classList.add("open");
+    }
+
+    prevBtn.addEventListener("click", () => {
+      modalImgIndex = (modalImgIndex - 1 + modalImages.length) % modalImages.length;
+      updateGalleryView();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      modalImgIndex = (modalImgIndex + 1) % modalImages.length;
+      updateGalleryView();
+    });
+
+    // Touch swipe support for mobile
+    let touchStartX = 0;
+    const stage = document.getElementById("galleryStage");
+    stage.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    stage.addEventListener("touchend", e => {
+      if (modalImages.length < 2) return;
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        modalImgIndex = diff < 0
+          ? (modalImgIndex + 1) % modalImages.length
+          : (modalImgIndex - 1 + modalImages.length) % modalImages.length;
+        updateGalleryView();
+      }
+    }, { passive: true });
+
+    document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+    document.getElementById("searchInput").addEventListener("input", renderProducts);
+
+    // Fetch live data from Google Sheets
+    async function init() {
+      let rows = [];
+      if (!CONFIG.sheetCsvUrl) {
+        document.getElementById("demoBanner").style.display = "block";
+        rows = DEMO_ROWS;
+      } else {
+        try {
+          const sep = CONFIG.sheetCsvUrl.includes("?") ? "&" : "?";
+          const res = await fetch(`${CONFIG.sheetCsvUrl}${sep}t=${Date.now()}`);
+          if (!res.ok) throw new Error("Fetch failed");
+          rows = parseCSV(await res.text());
+        } catch (err) {
+          document.getElementById("itemCount").textContent = "Could not load sheet. Check your CSV link.";
+          return;
+        }
+      }
+
+      renderRates(rows);
+      allProducts = rows.filter(r => {
+        const status = (r.Status || "").toLowerCase();
+        const cat = (r.Category || "").toLowerCase();
+        return r.Name && status !== "rate" && cat !== "rate" && status !== "sold out";
+      });
+
+      document.getElementById("lastSynced").textContent = "Live Stock";
+      renderCategories();
+      renderProducts();
+    }
+
+    init();
+  </script>
+</body>
+</html>
